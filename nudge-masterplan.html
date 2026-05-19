@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nudge — The Incentive Coordination Layer for Crypto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0A0A0A;
+    --ink-soft: #1F2937;
+    --paper: #F2EFE9;
+    --paper-2: #ECE8DF;
+    --line: rgba(10,10,10,0.12);
+    --line-strong: rgba(10,10,10,0.28);
+    --yellow: #FFD400;
+    --red: #FF3B3B;
+    --blue: #6FA8FF;
+    --neon: #00FF9F;
+    --purple: #7B61FF;
+    --muted: rgba(10,10,10,0.62);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* ===== Layout ===== */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 720px) { .wrap { padding: 0 20px; } }
+
+  /* ===== Top bar ===== */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .topbar-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .brand-dot { width: 10px; height: 10px; background: var(--ink); border-radius: 2px; }
+  .topbar-meta { color: var(--muted); display: flex; gap: 16px; }
+  @media (max-width: 540px) { .topbar-meta span:not(:last-child) { display: none; } }
+
+  /* ===== Hero ===== */
+  .hero {
+    padding: 88px 0 72px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 32px; height: 1px; background: var(--ink);
+  }
+  .hero h1 {
+    font-size: clamp(40px, 6.4vw, 76px);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    margin-bottom: 32px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: var(--yellow);
+    padding: 0 0.15em;
+    box-decoration-break: clone;
+  }
+  .hero-sub {
+    font-size: clamp(18px, 2vw, 22px);
+    color: var(--ink-soft);
+    max-width: 720px;
+    line-height: 1.5;
+    margin-bottom: 44px;
+  }
+  .hero-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    padding-top: 36px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .hero-meta-item .k { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .hero-meta-item .v { color: var(--ink); font-weight: 500; }
+  @media (max-width: 720px) { .hero-meta { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ===== Section ===== */
+  section { padding: 80px 0; border-bottom: 1px solid var(--line); }
+  section.tight { padding: 56px 0; }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-num::before { content: ''; display: inline-block; width: 18px; height: 1px; background: var(--ink); vertical-align: middle; margin-right: 10px; }
+  h2 {
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin-bottom: 32px;
+    max-width: 780px;
+  }
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 36px 0 14px;
+  }
+  h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    margin: 28px 0 12px;
+  }
+  p { margin-bottom: 18px; color: var(--ink-soft); max-width: 780px; }
+  p.lead {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ink);
+    margin-bottom: 28px;
+    max-width: 780px;
+  }
+  strong { color: var(--ink); font-weight: 600; }
+  a { color: var(--ink); }
+
+  /* ===== Pullquote ===== */
+  .pull {
+    border-left: 3px solid var(--ink);
+    padding: 8px 0 8px 24px;
+    margin: 36px 0;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    color: var(--ink);
+    max-width: 780px;
+  }
+  .pull.accent { border-left-color: var(--red); }
+
+  /* ===== Cards / grid ===== */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin: 28px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 28px 0; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 28px 0; }
+  @media (max-width: 820px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    padding: 24px;
+    border-radius: 4px;
+  }
+  .card .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .card h5 { font-size: 16px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .card p { font-size: 14px; color: var(--ink-soft); margin: 0; line-height: 1.55; }
+
+  /* ===== Stat block ===== */
+  .stat {
+    border-top: 1px solid var(--ink);
+    padding-top: 14px;
+  }
+  .stat .big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat .label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ===== Table ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--ink);
+  }
+  td { color: var(--ink-soft); }
+  td strong { color: var(--ink); }
+
+  /* ===== Diagram boxes ===== */
+  .diagram {
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    padding: 32px;
+    margin: 32px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    overflow-x: auto;
+  }
+  .diagram-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .flow-bar { display: flex; flex-direction: column; gap: 10px; }
+  .flow-row { display: grid; grid-template-columns: 110px 1fr 80px; gap: 16px; align-items: center; }
+  .flow-row .era { color: var(--muted); }
+  .flow-row .bar { height: 22px; background: var(--paper); border: 1px solid var(--line); position: relative; }
+  .flow-row .bar-fill { height: 100%; background: var(--ink); }
+  .flow-row .bar-fill.protocol { background: #888; }
+  .flow-row .bar-fill.app { background: #444; }
+  .flow-row .bar-fill.user { background: var(--ink); }
+  .flow-row .bar-fill.accent { background: var(--red); }
+  .flow-row .val { text-align: right; font-weight: 600; }
+
+  /* ===== TOC ===== */
+  .toc {
+    columns: 2;
+    column-gap: 40px;
+    font-size: 14px;
+    margin: 24px 0;
+  }
+  .toc a {
+    display: block;
+    padding: 6px 0;
+    color: var(--ink-soft);
+    text-decoration: none;
+    break-inside: avoid;
+    border-bottom: 1px dotted transparent;
+  }
+  .toc a:hover { color: var(--ink); border-bottom-color: var(--line-strong); }
+  .toc a .n {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-right: 12px;
+  }
+  @media (max-width: 720px) { .toc { columns: 1; } }
+
+  /* ===== Tag chips ===== */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 28px; }
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 5px 10px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    color: var(--ink-soft);
+  }
+  .chip.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* ===== Phase blocks ===== */
+  .phase {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 32px;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+  }
+  .phase:first-of-type { border-top: 1px solid var(--ink); }
+  .phase-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .phase-num strong { display: block; color: var(--ink); font-size: 28px; font-weight: 600; margin-top: 4px; letter-spacing: -0.02em; }
+  .phase h3 { margin-top: 0; }
+  @media (max-width: 640px) { .phase { grid-template-columns: 1fr; gap: 12px; } }
+
+  /* ===== Highlight panel ===== */
+  .panel {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px;
+    margin: 48px 0;
+    border-radius: 4px;
+  }
+  .panel p { color: rgba(242,239,233,0.85); max-width: none; }
+  .panel h3 { color: var(--paper); }
+  .panel strong { color: var(--yellow); }
+
+  /* ===== Footer ===== */
+  footer {
+    padding: 56px 0 80px;
+    background: var(--paper);
+  }
+  .footer-inner {
+    border-top: 1px solid var(--ink);
+    padding-top: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-inner strong { color: var(--ink); }
+
+  /* ===== Print ===== */
+  @media print {
+    .topbar { display: none; }
+    section { padding: 32px 0; page-break-inside: avoid; }
+    body { font-size: 11pt; }
+    .panel { background: white; color: var(--ink); border: 1px solid var(--ink); }
+    .panel p { color: var(--ink-soft); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span class="brand-dot"></span> NUDGE / STRATEGIC MASTERPLAN</div>
+    <div class="topbar-meta">
+      <span>v1.0</span>
+      <span>CONFIDENTIAL</span>
+      <span>2026</span>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow">Strategic Ecosystem Masterplan — Operator Round</div>
+    <h1>The Incentive Coordination Layer <em>for Crypto.</em></h1>
+    <p class="hero-sub">
+      Nudge is becoming the marketplace where protocols compete transparently for users — and where liquidity, distribution, and intelligence converge into the operating system for the Fat User economy.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="k">Category</div>
+        <div class="v">Liquidity Infrastructure</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="k">Stage</div>
+        <div class="v">Operator Takeover</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="k">Surface</div>
+        <div class="v">EVM · TON · Telegram</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="k">Thesis</div>
+        <div class="v">Fat Users</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ====================== TOC ====================== -->
+<section class="tight">
+  <div class="wrap">
+    <div class="section-num">Contents</div>
+    <h2>Forty sections. One operating system for liquidity.</h2>
+    <div class="toc">
+      <a href="#s01"><span class="n">01</span>Executive Summary</a>
+      <a href="#s02"><span class="n">02</span>Vision</a>
+      <a href="#s03"><span class="n">03</span>Strategic Positioning</a>
+      <a href="#s04"><span class="n">04</span>Market Opportunity</a>
+      <a href="#s05"><span class="n">05</span>Problem Statement</a>
+      <a href="#s06"><span class="n">06</span>The Nudge Solution</a>
+      <a href="#s07"><span class="n">07</span>The Fat User Thesis</a>
+      <a href="#s08"><span class="n">08</span>Product Infrastructure Thesis</a>
+      <a href="#s09"><span class="n">09</span>Liquidity Marketplace Thesis</a>
+      <a href="#s10"><span class="n">10</span>Telegram Expansion Strategy</a>
+      <a href="#s11"><span class="n">11</span>Telegram IP Proliferation</a>
+      <a href="#s12"><span class="n">12</span>Mini App Strategy</a>
+      <a href="#s13"><span class="n">13</span>DeFi Onboarding Strategy</a>
+      <a href="#s14"><span class="n">14</span>Direct Protocol Partnerships</a>
+      <a href="#s15"><span class="n">15</span>Marketing &amp; User Acquisition</a>
+      <a href="#s16"><span class="n">16</span>BitTensor Integration</a>
+      <a href="#s17"><span class="n">17</span>AI Infrastructure Thesis</a>
+      <a href="#s18"><span class="n">18</span>Arbitrum Partnership</a>
+      <a href="#s19"><span class="n">19</span>Lido Integration</a>
+      <a href="#s20"><span class="n">20</span>GTM Strategy</a>
+      <a href="#s21"><span class="n">21</span>Ecosystem Expansion</a>
+      <a href="#s22"><span class="n">22</span>Operational Structure</a>
+      <a href="#s23"><span class="n">23</span>Revenue Model</a>
+      <a href="#s24"><span class="n">24</span>Ecosystem Flywheel</a>
+      <a href="#s25"><span class="n">25</span>Competitive Advantages</a>
+      <a href="#s26"><span class="n">26</span>Success Metrics</a>
+      <a href="#s27"><span class="n">27</span>90-Day Roadmap</a>
+      <a href="#s28"><span class="n">28</span>Long-Term Vision</a>
+      <a href="#s30"><span class="n">30</span>Fundraising Strategy</a>
+      <a href="#s31"><span class="n">31</span>Investor Positioning</a>
+      <a href="#s32"><span class="n">32</span>Strategic Ecosystem Alignment</a>
+      <a href="#s33"><span class="n">33</span>Capital Deployment Strategy</a>
+      <a href="#s34"><span class="n">34</span>Fundraising Narrative</a>
+      <a href="#s35"><span class="n">35</span>Market Size &amp; Opportunity</a>
+      <a href="#s36"><span class="n">36</span>Long-Term Value Accrual</a>
+      <a href="#s37"><span class="n">37</span>Why Investors Should Care</a>
+      <a href="#s38"><span class="n">38</span>Strategic Investor Targets</a>
+      <a href="#s39"><span class="n">39</span>Ecosystem Funding Strategy</a>
+      <a href="#s40"><span class="n">40</span>AI + DeFi + Social Finance Thesis</a>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 01 ====================== -->
+<section id="s01">
+  <div class="wrap">
+    <div class="section-num">Section 01</div>
+    <h2>Executive Summary</h2>
+    <p class="lead">
+      Crypto protocols spend billions of dollars every year on liquidity acquisition. The mechanisms they use to do it — bilateral grants, opaque incentive programs, mercenary farming campaigns — are fragmented, inefficient, and structurally extractive. Capital flows are illegible. Acquisition costs are unmeasurable. Users capture almost none of the value they generate.
+    </p>
+    <p>
+      Nudge is the infrastructure that fixes this. It is a transparent, programmable, on-chain marketplace where protocols compete openly for user liquidity and users are paid directly for the value of moving their capital. Every campaign is on-chain. Every reward is verifiable. Every dollar of cost-per-TVL becomes measurable for the first time.
+    </p>
+    <p>
+      Under new operating leadership, Nudge is being aggressively scaled across three converging surfaces — <strong>DeFi infrastructure</strong> (campaigns, SDKs, smart contracts), <strong>Telegram-native distribution</strong> (Mini Apps, sticker IP, social loops), and <strong>AI-driven liquidity intelligence</strong> (BitTensor subnets, optimization engines, behavioral datasets) — with the goal of becoming the category-defining incentive coordination layer for the crypto economy.
+    </p>
+    <p>
+      The positioning is simple: <strong>Protocols compete for users now.</strong> The infrastructure to make that real is Nudge.
+    </p>
+
+    <div class="grid-4" style="margin-top:48px">
+      <div class="stat">
+        <div class="big">$10B+</div>
+        <div class="label">Annual addressable spend on liquidity mining &amp; incentives</div>
+      </div>
+      <div class="stat">
+        <div class="big">900M</div>
+        <div class="label">Telegram users — crypto's largest unaddressed consumer surface</div>
+      </div>
+      <div class="stat">
+        <div class="big">150M</div>
+        <div class="label">Telegram wallets already provisioned for on-chain action</div>
+      </div>
+      <div class="stat">
+        <div class="big">65%</div>
+        <div class="label">Target user value capture in the Fat User end-state</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 02 ====================== -->
+<section id="s02">
+  <div class="wrap">
+    <div class="section-num">Section 02</div>
+    <h2>Vision</h2>
+    <p class="lead">
+      Capital should flow like water finds its level — transparent, programmable, and pooling in the hands of the participants who actually create value.
+    </p>
+    <p>
+      Today, crypto operates on a structural inefficiency: capital movement is treated as friction rather than signal. Protocols pay aggregators, kickback intermediaries, and mercenary capital pools to acquire liquidity that no one knows the true price of. Users — who are the supply side of the entire incentive economy — sit at the bottom of the value stack.
+    </p>
+    <p>
+      Nudge's vision is to invert this hierarchy. A world where every protocol price-discovers its real cost of capital in public. Where every user is paid the marginal value of moving their position. Where incentive markets become as legible, programmable, and composable as DEX liquidity. Where the entire reallocation surface of crypto — staking, restaking, stablecoins, L2s, LPs — becomes a single coordinated marketplace.
+    </p>
+    <div class="pull">
+      The Fat Protocol era built the rails. The Fat App era built the products. The Fat User era distributes the value. Nudge is the infrastructure that makes it permanent.
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 03 ====================== -->
+<section id="s03">
+  <div class="wrap">
+    <div class="section-num">Section 03</div>
+    <h2>Strategic Positioning</h2>
+    <p class="lead">
+      Nudge is not a yield aggregator. It is not a liquidity router. It is not a points platform. It occupies a category that did not previously exist: the <strong>incentive coordination layer</strong>.
+    </p>
+
+    <h3>Positioning hierarchy</h3>
+    <p>Five mutually reinforcing positioning frames anchor Nudge across its audiences:</p>
+
+    <table>
+      <thead>
+        <tr><th>Audience</th><th>Positioning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Protocols</strong></td><td>The transparent marketplace where ecosystems compete for liquidity</td></tr>
+        <tr><td><strong>Users</strong></td><td>The marketplace that pays you to move capital intelligently</td></tr>
+        <tr><td><strong>Ecosystems &amp; L2s</strong></td><td>The TVL coordination layer for the entire chain</td></tr>
+        <tr><td><strong>Investors</strong></td><td>The category-defining incentive infrastructure for crypto</td></tr>
+        <tr><td><strong>Consumer / Telegram</strong></td><td>The social distribution layer for on-chain rewards</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Every external surface — landing page, deck, campaign launch, partnership announcement — rolls up to a single narrative spine: <strong>protocols compete for users now</strong>. Everything else is implementation detail.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 04 ====================== -->
+<section id="s04">
+  <div class="wrap">
+    <div class="section-num">Section 04</div>
+    <h2>Market Opportunity</h2>
+    <p class="lead">
+      The incentive economy in crypto is one of the largest persistent budget lines in the industry — and one of the only major budget lines that lacks dedicated infrastructure.
+    </p>
+    <p>
+      Across L1s, L2s, staking protocols, restaking ecosystems, stablecoin issuers, DEXs, perp venues, and lending markets, protocols collectively allocate billions of dollars every year toward user and liquidity acquisition. That spend is currently split between three structurally inefficient mechanisms: <strong>liquidity mining</strong>, which suffers from mercenary capital and unmeasurable retention; <strong>direct grants</strong>, which are opaque, bilateral, and unscalable; and <strong>points programs</strong>, which are unaudited, unenforceable, and inflationary by design.
+    </p>
+    <p>
+      Nudge addresses all three. By moving the entire incentive surface on-chain, it makes cost-per-TVL measurable, retention legible, and incentive markets composable. The first protocol to do this at infrastructure scale captures the category.
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="num">01</div>
+        <h5>Liquidity Mining Spend</h5>
+        <p>The largest persistent budget line in DeFi. Currently fragmented across hundreds of protocol-specific programs with no shared measurement layer.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h5>Ecosystem Grants</h5>
+        <p>Major L2s and ecosystems deploy multi-hundred-million-dollar incentive programs annually. Most lack on-chain efficiency benchmarks.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h5>Consumer Distribution</h5>
+        <p>Telegram's 900M+ user base remains the largest unaddressed distribution surface in crypto. Mini Apps and TON unlock a parallel acquisition channel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 05 ====================== -->
+<section id="s05">
+  <div class="wrap">
+    <div class="section-num">Section 05</div>
+    <h2>Problem Statement</h2>
+    <p class="lead">
+      Crypto has built world-class infrastructure for trading, lending, staking, and settlement — but the layer that actually moves users between these systems has been left to spreadsheets, Discord channels, and bilateral deals.
+    </p>
+
+    <h3>The five structural failures</h3>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="num">Problem 01</div>
+        <h5>Fragmentation</h5>
+        <p>Every protocol runs its own incentive program in isolation. There is no shared infrastructure, no shared measurement, no shared composability. The result is duplicated effort and unmeasurable spend.</p>
+      </div>
+      <div class="card">
+        <div class="num">Problem 02</div>
+        <h5>Opacity</h5>
+        <p>Incentive terms are buried in Discord posts, governance forums, and bilateral agreements. The market cannot price-discover the real cost of capital because the data isn't legible.</p>
+      </div>
+      <div class="card">
+        <div class="num">Problem 03</div>
+        <h5>Mercenary Capital</h5>
+        <p>Traditional liquidity mining selects for capital that leaves the moment incentives stop. Retention is structurally broken. Protocols pay over and over for the same users.</p>
+      </div>
+      <div class="card">
+        <div class="num">Problem 04</div>
+        <h5>User Value Leakage</h5>
+        <p>Aggregators, intermediaries, and platforms extract the majority of the value users generate. Users are the supply side of the incentive economy and capture the smallest share.</p>
+      </div>
+    </div>
+
+    <div class="pull accent">
+      Crypto has no shared marketplace for the most expensive thing it buys — user attention and liquidity. Nudge is that marketplace.
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 06 ====================== -->
+<section id="s06">
+  <div class="wrap">
+    <div class="section-num">Section 06</div>
+    <h2>The Nudge Solution</h2>
+    <p class="lead">
+      Nudge replaces fragmented, opaque incentive programs with a single, programmable, on-chain marketplace where every campaign is transparent, every reward is verifiable, and every dollar of acquisition cost is measurable in real time.
+    </p>
+
+    <h3>The four pillars of the solution</h3>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="num">01</div>
+        <h5>Transparent Campaigns</h5>
+        <p>Every campaign is published as an on-chain smart contract with auditable terms, real-time efficiency metrics, and verifiable reward distribution. No hidden side deals.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h5>Programmable Liquidity Movement</h5>
+        <p>Reallocation campaigns let protocols pay users for moving capital between equivalent-risk options — turning capital movement itself into a priced market signal.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h5>Distributed Frontends</h5>
+        <p>Through the SDK and frontend registry, Nudge campaigns surface inside wallets, DEXs, dashboards, Mini Apps, and bots — distribution becomes ambient infrastructure.</p>
+      </div>
+      <div class="card">
+        <div class="num">04</div>
+        <h5>Intelligence Layer</h5>
+        <p>Every reallocation generates a behavioral signal. The aggregate dataset becomes the largest liquidity-behavior intelligence layer in crypto, monetized through analytics and AI-driven optimization.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 07 ====================== -->
+<section id="s07">
+  <div class="wrap">
+    <div class="section-num">Section 07</div>
+    <h2>The Fat User Thesis</h2>
+    <p class="lead">
+      Crypto's value-accrual thesis has evolved through three eras. Nudge is the infrastructure of the third.
+    </p>
+
+    <div class="diagram">
+      <div class="diagram-title">Value Accrual Across Crypto Eras</div>
+      <div class="flow-bar">
+        <div class="flow-row"><span class="era">2014—2020</span><div class="bar"><div class="bar-fill protocol" style="width:95%"></div></div><span class="val">95% PROTOCOLS</span></div>
+        <div class="flow-row"><span class="era">Fat Protocols</span><div class="bar"><div class="bar-fill app" style="width:4%"></div></div><span class="val">4% APPS</span></div>
+        <div class="flow-row"><span class="era"></span><div class="bar"><div class="bar-fill user" style="width:1%"></div></div><span class="val">1% USERS</span></div>
+        <div class="flow-row" style="margin-top:18px"><span class="era">2020—2024</span><div class="bar"><div class="bar-fill protocol" style="width:60%"></div></div><span class="val">60% PROTOCOLS</span></div>
+        <div class="flow-row"><span class="era">Fat Apps</span><div class="bar"><div class="bar-fill app" style="width:35%"></div></div><span class="val">35% APPS</span></div>
+        <div class="flow-row"><span class="era"></span><div class="bar"><div class="bar-fill user" style="width:5%"></div></div><span class="val">5% USERS</span></div>
+        <div class="flow-row" style="margin-top:18px"><span class="era">2025+</span><div class="bar"><div class="bar-fill protocol" style="width:20%"></div></div><span class="val">20% PROTOCOLS</span></div>
+        <div class="flow-row"><span class="era">Fat Users</span><div class="bar"><div class="bar-fill app" style="width:15%"></div></div><span class="val">15% APPS</span></div>
+        <div class="flow-row"><span class="era"></span><div class="bar"><div class="bar-fill accent" style="width:65%"></div></div><span class="val">65% USERS</span></div>
+      </div>
+    </div>
+
+    <p>
+      The Fat Protocol thesis observed that base-layer infrastructure captured most network value. The Fat App thesis observed that application layers — Uniswap, Aave, Lido — eventually captured a meaningful share. Both were correct empirical observations of where value <em>accrued</em>. Neither asked the more important question: where value <em>should</em> accrue.
+    </p>
+    <p>
+      The Fat User thesis answers that question. In a properly designed on-chain economy, the participants who provide capital, take risk, and generate the underlying activity should capture the dominant share of the surplus. The infrastructure required to make this real is a transparent, programmable, composable incentive marketplace. That infrastructure is Nudge.
+    </p>
+    <div class="pull">
+      Fat Protocols built the rails. Fat Apps built the venues. Fat Users captures the value. This is not a slogan. It is a structural shift, and it requires infrastructure to operationalize.
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 08 ====================== -->
+<section id="s08">
+  <div class="wrap">
+    <div class="section-num">Section 08</div>
+    <h2>Product Infrastructure Thesis</h2>
+    <p class="lead">
+      Nudge is built as infrastructure first and product second. The product surfaces are interchangeable; the contracts, SDKs, and registries underneath are durable.
+    </p>
+
+    <h3>The infrastructure stack</h3>
+    <table>
+      <thead><tr><th>Layer</th><th>Function</th><th>Composability</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Smart Contracts</strong></td><td>On-chain campaign creation, reward distribution, eligibility verification</td><td>Permissionless deployment, EVM + cross-chain</td></tr>
+        <tr><td><strong>SDK</strong></td><td>Drop-in integration for any frontend, wallet, dashboard, or Mini App</td><td>Embeddable in minutes, no BD required</td></tr>
+        <tr><td><strong>Frontend Registry</strong></td><td>Permissionless directory of campaign surfaces with reputation scoring</td><td>Anyone can host; routing optimizes for conversion</td></tr>
+        <tr><td><strong>Intelligence Layer</strong></td><td>Behavioral signal aggregation across all campaigns and frontends</td><td>Sold as analytics, fed into AI optimization</td></tr>
+        <tr><td><strong>Settlement &amp; Insurance</strong></td><td>Reward escrow, dispute resolution, campaign execution guarantees</td><td>Reduces protocol counterparty risk</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      The product strategy is to make the underlying contracts so cleanly composable that Nudge surfaces become inevitable. A wallet that doesn't show Nudge campaigns is one that leaves yield on the table. A dashboard that doesn't surface them is one that's strictly worse than its peers. The distribution moat compounds as more frontends integrate.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 09 ====================== -->
+<section id="s09">
+  <div class="wrap">
+    <div class="section-num">Section 09</div>
+    <h2>Liquidity Marketplace Thesis</h2>
+    <p class="lead">
+      A marketplace exists when supply and demand can transact under transparent terms. Crypto has marketplaces for tokens, NFTs, perps, and lending — but not for incentives. Nudge creates one.
+    </p>
+
+    <h3>How the marketplace clears</h3>
+    <p>
+      On the demand side, protocols publish campaigns with declared budgets, target user behaviors, and reward terms. On the supply side, users — discoverable through any integrated frontend — execute the targeted behaviors and claim rewards on-chain. The clearing mechanism is the campaign contract itself. There is no aggregator extracting value between them.
+    </p>
+
+    <h3>What can be reallocated</h3>
+    <table>
+      <thead><tr><th>Asset Class</th><th>Example Reallocation</th><th>Risk Equivalence</th></tr></thead>
+      <tbody>
+        <tr><td>Staking</td><td>stETH → rETH</td><td>Same ETH stake, different LST</td></tr>
+        <tr><td>Restaking</td><td>EigenLayer → Symbiotic</td><td>Same restaking exposure</td></tr>
+        <tr><td>Stablecoins</td><td>USDT → USDC</td><td>Same fiat-pegged asset</td></tr>
+        <tr><td>Lending</td><td>Aave → Morpho</td><td>Same lending exposure</td></tr>
+        <tr><td>L2 Capital</td><td>Optimism → Base</td><td>Same EVM rollup surface</td></tr>
+        <tr><td>LP Positions</td><td>Uniswap → Curve</td><td>Same pair exposure</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Each row is a multi-billion-dollar competitive surface where protocols already spend on acquisition but cannot transparently price it. Nudge makes the price discoverable.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 10 ====================== -->
+<section id="s10">
+  <div class="wrap">
+    <div class="section-num">Section 10</div>
+    <h2>Telegram Expansion Strategy</h2>
+    <p class="lead">
+      Telegram is the single largest underpenetrated consumer surface in crypto. The strategy is not to be present on Telegram — it is to make Telegram a primary acquisition, retention, and distribution channel for the entire Nudge ecosystem.
+    </p>
+
+    <h3>Why Telegram, why now</h3>
+    <p>
+      Telegram has approximately 900 million monthly users and an in-app wallet base of roughly 150 million crypto-enabled users. The TON ecosystem provides native on-chain settlement. Mini Apps function as full-fidelity application surfaces with deep social integration. Sticker culture, emoji culture, and bot culture create native viral mechanics that simply do not exist on Web2 surfaces. For an incentive marketplace, this is the highest-leverage consumer distribution channel in crypto.
+    </p>
+
+    <h3>Telegram as a four-function surface</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="num">Function 01</div>
+        <h5>Acquisition Funnel</h5>
+        <p>Channel + bot + Mini App stack converts ambient Telegram users into Nudge participants without requiring a web visit, wallet install, or onboarding flow.</p>
+      </div>
+      <div class="card">
+        <div class="num">Function 02</div>
+        <h5>Retention Engine</h5>
+        <p>Daily check-ins, quests, sticker drops, and referral mechanics create the recurring touchpoints that DeFi historically lacks.</p>
+      </div>
+      <div class="card">
+        <div class="num">Function 03</div>
+        <h5>Distribution Layer</h5>
+        <p>Every active user becomes a referral node. Shareable campaigns, viral sticker packs, and TON-native rewards make growth compounding rather than paid.</p>
+      </div>
+      <div class="card">
+        <div class="num">Function 04</div>
+        <h5>Community Infrastructure</h5>
+        <p>The Telegram presence is the canonical community surface — not a satellite. Operations, support, governance, and culture all run through it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 11 ====================== -->
+<section id="s11">
+  <div class="wrap">
+    <div class="section-num">Section 11</div>
+    <h2>Telegram IP Proliferation Strategy</h2>
+    <p class="lead">
+      IP proliferation is what separates ephemeral crypto brands from durable ones. The Pudgy Penguins, BAYC, Doodles, Azuki, and Dogecoin playbooks all share a common pattern: relentless surface-level distribution of the brand's visual identity across the channels people already use.
+    </p>
+
+    <h3>The proliferation surfaces</h3>
+    <p>Nudge will treat brand surface area as a measurable input, not a marketing afterthought. Telegram offers seven distinct IP surfaces, each compounding the others:</p>
+
+    <table>
+      <thead><tr><th>Surface</th><th>Mechanic</th><th>Strategic Effect</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Animated Sticker Packs</strong></td><td>Reaction-grade stickers users deploy in daily chats</td><td>Ambient brand presence across every Telegram conversation</td></tr>
+        <tr><td><strong>Collectible Sticker Drops</strong></td><td>Tokenized blind-box drops via marketplaces like Goodies</td><td>Revenue + scarcity + collector community</td></tr>
+        <tr><td><strong>Custom Emoji Packs</strong></td><td>Native Telegram emoji adapted to Nudge identity</td><td>Most viral surface in Telegram by reach</td></tr>
+        <tr><td><strong>Wallpapers &amp; Icons</strong></td><td>Brand-native chat wallpapers and channel icons</td><td>Personalization surface for power users</td></tr>
+        <tr><td><strong>Mini App Branding</strong></td><td>Consistent visual identity across all Mini Apps</td><td>Cross-app continuity</td></tr>
+        <tr><td><strong>Bot Personalities</strong></td><td>Branded reactive bots with persistent character</td><td>Always-on touchpoint</td></tr>
+        <tr><td><strong>Referral Artifacts</strong></td><td>Shareable cards, leaderboards, badges</td><td>Self-distributing growth loops</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      The strategic principle is that IP proliferation is not a marketing tactic — it is a moat. Once the visual identity is embedded in daily usage, every conversation a user has becomes a distribution event.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 12 ====================== -->
+<section id="s12">
+  <div class="wrap">
+    <div class="section-num">Section 12</div>
+    <h2>Mini App Strategy</h2>
+    <p class="lead">
+      Telegram Mini Apps are the highest-leverage consumer crypto surface ever shipped. They combine social graph, wallet, payment rails, and full UI fidelity in a single zero-friction container. Nudge's Mini App stack will treat them as a first-class product surface.
+    </p>
+
+    <h3>The Mini App portfolio</h3>
+    <div class="grid-3">
+      <div class="card">
+        <div class="num">App 01</div>
+        <h5>Nudge Campaign Discovery</h5>
+        <p>Native marketplace for browsing, joining, and tracking reallocation campaigns from inside Telegram. Wallet-aware, TON-integrated, referral-optimized.</p>
+      </div>
+      <div class="card">
+        <div class="num">App 02</div>
+        <h5>Sticker &amp; Collectibles Drop</h5>
+        <p>Goodies-pattern blind box drops with workshop mechanics: forging Common → Rare → Epic → Legendary. Revenue surface and retention loop in one.</p>
+      </div>
+      <div class="card">
+        <div class="num">App 03</div>
+        <h5>Quest &amp; Referral Engine</h5>
+        <p>Gamified onboarding, daily check-ins, social quests, leaderboards. The retention surface that DeFi historically has not had.</p>
+      </div>
+    </div>
+
+    <h3>Design principles</h3>
+    <p>
+      Mini Apps in the Nudge ecosystem are governed by four design rules: <strong>zero-friction first action</strong> (no wallet install, no signup), <strong>TON-native payments</strong> with Stars fallback for global reach, <strong>cross-app continuity</strong> (sticker holdings affect campaign access; campaign activity affects sticker drops), and <strong>shareable artifacts</strong> at every meaningful action (every drop, every reward, every milestone produces a card a user wants to forward).
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 13 ====================== -->
+<section id="s13">
+  <div class="wrap">
+    <div class="section-num">Section 13</div>
+    <h2>DeFi Onboarding Strategy</h2>
+    <p class="lead">
+      Nudge's DeFi onboarding strategy is not a single funnel but a layered system that meets users wherever they are — from native DeFi power users on Ethereum mainnet to first-time crypto users entering through Telegram.
+    </p>
+
+    <h3>The three onboarding lanes</h3>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="num">Lane 01</div>
+        <h5>DeFi-Native Lane</h5>
+        <p>Users surfaced through wallets (MetaMask, Rabby, Frame), dashboards (Zapper, DeBank, Zerion), and DEX frontends. SDK integrations make Nudge campaigns a default surface inside their existing tools.</p>
+      </div>
+      <div class="card">
+        <div class="num">Lane 02</div>
+        <h5>Ecosystem Lane</h5>
+        <p>Users arrive through co-branded campaigns with major protocols (Lido, Arbitrum, Ethena, EigenLayer). Each protocol partnership opens a captive user funnel directly into Nudge.</p>
+      </div>
+      <div class="card">
+        <div class="num">Lane 03</div>
+        <h5>Telegram-Native Lane</h5>
+        <p>Users acquired through Mini Apps, sticker drops, referral systems, and quest engines. The lane that didn't previously exist in DeFi — and the one with the largest TAM.</p>
+      </div>
+    </div>
+
+    <p>
+      Each lane feeds the same on-chain campaign infrastructure. The frontends are interchangeable; the back-end is unified. This is what makes the marketplace a true coordination layer rather than a destination app.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 14 ====================== -->
+<section id="s14">
+  <div class="wrap">
+    <div class="section-num">Section 14</div>
+    <h2>Direct Protocol Partnership Strategy</h2>
+    <p class="lead">
+      The partnership strategy is built around three concentric rings, each with different commercial mechanics and integration depth.
+    </p>
+
+    <h3>The partnership rings</h3>
+
+    <table>
+      <thead><tr><th>Ring</th><th>Type</th><th>Targets</th><th>Commercial Mechanic</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Ring 1</strong></td>
+          <td>Anchor Integrations</td>
+          <td>Lido, EigenLayer, Arbitrum, Ethena, Circle</td>
+          <td>Joint flagship campaigns, co-marketing, strategic capital</td>
+        </tr>
+        <tr>
+          <td><strong>Ring 2</strong></td>
+          <td>Active Customers</td>
+          <td>Rocket Pool, EtherFi, Renzo, Pendle, Morpho, Frax, Aave, Curve, Base, Optimism</td>
+          <td>Recurring campaigns, marketplace fees, retention incentives</td>
+        </tr>
+        <tr>
+          <td><strong>Ring 3</strong></td>
+          <td>Distribution Partners</td>
+          <td>MetaMask, Rabby, Zapper, DeBank, Zerion, TON wallets</td>
+          <td>SDK integrations, frontend rev-share, intelligence access</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      The anchor ring is the most strategically important. Each anchor protocol becomes simultaneously a customer (running campaigns), a partner (co-marketing), and an investor (strategic capital). This converts the largest counter-parties in the ecosystem from neutral observers into aligned principals — which is the structural moat.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 15 ====================== -->
+<section id="s15">
+  <div class="wrap">
+    <div class="section-num">Section 15</div>
+    <h2>Marketing &amp; User Acquisition Strategy</h2>
+    <p class="lead">
+      Marketing in Nudge is treated as narrative engineering, not advertising. The objective is to make a small number of memorable claims true, repeatable, and ubiquitous.
+    </p>
+
+    <h3>The narrative spine</h3>
+    <p>Five core narratives carry the entire external surface:</p>
+    <div class="chips">
+      <span class="chip solid">Protocols compete for users now</span>
+      <span class="chip solid">Liquidity is programmable</span>
+      <span class="chip solid">Users capture the value</span>
+      <span class="chip solid">The Fat User era</span>
+      <span class="chip solid">Transparent incentive markets</span>
+    </div>
+
+    <h3>The channel stack</h3>
+    <table>
+      <thead><tr><th>Channel</th><th>Role</th><th>Optimization Target</th></tr></thead>
+      <tbody>
+        <tr><td>Twitter / X</td><td>Narrative dominance, thought leadership, KOL distribution</td><td>Impressions on narrative claims, KOL alignment</td></tr>
+        <tr><td>Telegram</td><td>Acquisition, retention, community</td><td>MAU, referral coefficient, Mini App DAU</td></tr>
+        <tr><td>Direct Protocol Co-Marketing</td><td>Credibility, distribution into partner audiences</td><td>Joint campaign volume, co-marketing reach</td></tr>
+        <tr><td>Research Distribution</td><td>Institutional credibility (Messari, Delphi, Bankless)</td><td>Coverage in serious research outlets</td></tr>
+        <tr><td>Frontend Embeds</td><td>Ambient acquisition through SDK partners</td><td>Surfaces per active wallet, conversion rate</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Acquisition campaigns will be measured against a single bound: cost-per-retained-user. Mercenary acquisition is rejected as a category; every campaign must have a defensible retention thesis baked into the design.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 16 ====================== -->
+<section id="s16">
+  <div class="wrap">
+    <div class="section-num">Section 16</div>
+    <h2>BitTensor Integration Strategy</h2>
+    <p class="lead">
+      BitTensor provides an open marketplace for specialized AI subnets. Nudge will deploy a dedicated subnet — or partner with an existing one — to operationalize the largest opportunity in its data stack: the liquidity intelligence layer.
+    </p>
+
+    <h3>What a Nudge subnet does</h3>
+    <p>
+      A BitTensor subnet specialized in liquidity behavior would ingest the marketplace's reallocation data, campaign outcomes, retention curves, and frontend conversion rates, and produce four classes of output: <strong>campaign pricing recommendations</strong> for protocols designing new programs; <strong>user segmentation models</strong> for targeting; <strong>retention forecasts</strong> for projecting post-campaign behavior; and <strong>routing optimization</strong> for the frontend registry.
+    </p>
+
+    <h3>Why BitTensor specifically</h3>
+    <p>
+      Building this on a centralized stack reduces the data to a proprietary moat that protocols cannot trust. Building it on BitTensor makes the intelligence layer permissionless, verifiable, and composable — which is the same governance posture that makes the campaign marketplace credible. Intelligence and incentives share the same neutrality requirement.
+    </p>
+
+    <div class="pull">
+      Every reallocation is a data point. Every data point makes the next campaign smarter. The intelligence layer compounds faster than the protocol layer it serves.
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 17 ====================== -->
+<section id="s17">
+  <div class="wrap">
+    <div class="section-num">Section 17</div>
+    <h2>AI Infrastructure Thesis</h2>
+    <p class="lead">
+      The collision between AI and DeFi is currently dominated by trading bots and on-chain agents. The much larger opportunity is in market design — and incentive marketplaces are the most data-rich, decision-dense surface in crypto.
+    </p>
+
+    <h3>Four AI primitives</h3>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="num">Primitive 01</div>
+        <h5>Campaign Pricing Engine</h5>
+        <p>Reinforcement-learning models that recommend optimal reward structures, durations, and targeting parameters based on historical campaign efficiency.</p>
+      </div>
+      <div class="card">
+        <div class="num">Primitive 02</div>
+        <h5>Retention Forecasting</h5>
+        <p>Predictive models that estimate post-campaign capital retention so protocols can price the full lifetime cost of acquisition, not just the headline reward.</p>
+      </div>
+      <div class="card">
+        <div class="num">Primitive 03</div>
+        <h5>User Segmentation</h5>
+        <p>Behavioral clustering across on-chain activity — distinguishing sticky liquidity from mercenary capital before a campaign launches.</p>
+      </div>
+      <div class="card">
+        <div class="num">Primitive 04</div>
+        <h5>Routing Optimization</h5>
+        <p>Frontend-level optimization that matches users to the campaigns most likely to convert and retain — turning the registry into an intelligent layer.</p>
+      </div>
+    </div>
+
+    <p>
+      The long-term vision is that Nudge becomes the largest behavioral liquidity dataset in crypto. The data is uniquely valuable because it captures intent — every reallocation is a revealed preference, priced and timestamped.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 18 ====================== -->
+<section id="s18">
+  <div class="wrap">
+    <div class="section-num">Section 18</div>
+    <h2>Arbitrum Partnership Strategy</h2>
+    <p class="lead">
+      Arbitrum is the highest-leverage ecosystem partnership for the operator round. The chain has the scale, the active incentive budget, and the institutional ecosystem maturity to anchor Nudge's L2 strategy.
+    </p>
+
+    <h3>The integration thesis</h3>
+    <p>
+      Arbitrum already deploys substantial incentive capital across STIP, LTIPP, and direct ecosystem grants. The current mechanism is structurally inefficient: grants are bilateral, terms are opaque, and post-deployment measurement is inconsistent. Nudge can serve as the on-chain coordination layer that makes these programs transparent, measurable, and composable.
+    </p>
+
+    <h3>Three campaign archetypes</h3>
+    <table>
+      <thead><tr><th>Archetype</th><th>Mechanic</th><th>Strategic Value to Arbitrum</th></tr></thead>
+      <tbody>
+        <tr><td><strong>TVL Migration</strong></td><td>Pay users to reallocate from competing L2s to Arbitrum</td><td>Direct, measurable TVL acquisition</td></tr>
+        <tr><td><strong>Orbit Coordination</strong></td><td>Cross-promote campaigns across the Orbit chain ecosystem</td><td>Unified Orbit-wide acquisition layer</td></tr>
+        <tr><td><strong>Stablecoin Onboarding</strong></td><td>Incentivize stablecoin issuance and distribution on Arbitrum</td><td>Deepens the chain's settlement layer</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      The strategic outcome is to make Nudge a recognized component of Arbitrum's ecosystem growth infrastructure — not a one-off vendor, but a permanent coordination layer that future programs route through.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 19 ====================== -->
+<section id="s19">
+  <div class="wrap">
+    <div class="section-num">Section 19</div>
+    <h2>Lido Integration Strategy</h2>
+    <p class="lead">
+      The LST and LRT competitive surface is the single largest live battleground in DeFi. Lido's strategic position — both as the dominant LST and as a protocol with ambitions across restaking, V3 modular staking, and stVaults — makes it the highest-priority anchor integration.
+    </p>
+
+    <h3>Integration vectors</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="num">Vector 01</div>
+        <h5>stETH Retention Campaigns</h5>
+        <p>Programmable retention incentives that reward sticky stETH holders and reduce migration to competing LSTs at moments of competitive pressure.</p>
+      </div>
+      <div class="card">
+        <div class="num">Vector 02</div>
+        <h5>V3 / stVault Distribution</h5>
+        <p>Targeted campaigns that route capital into specific stVaults based on operator, validator, or risk-profile preferences.</p>
+      </div>
+      <div class="card">
+        <div class="num">Vector 03</div>
+        <h5>Cross-LST Reallocation</h5>
+        <p>Nudge becomes the neutral marketplace where Lido competes openly with Rocket Pool, EtherFi, and others — on transparent terms that favor the most efficient operator.</p>
+      </div>
+      <div class="card">
+        <div class="num">Vector 04</div>
+        <h5>Restaking Distribution</h5>
+        <p>Coordinate the supply side of restaking by pricing the marginal cost of capital across EigenLayer, Symbiotic, and emerging restaking venues.</p>
+      </div>
+    </div>
+
+    <p>
+      The strategic significance is broader than Lido itself: if the LST and LRT competitive surface is operationalized on Nudge, the precedent is set for every other competitive vertical in DeFi.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 20 ====================== -->
+<section id="s20">
+  <div class="wrap">
+    <div class="section-num">Section 20</div>
+    <h2>GTM Strategy</h2>
+    <p class="lead">
+      Go-to-market is structured around three sequenced phases, each with explicit anchor partners, narrative deliverables, and quantitative success bounds.
+    </p>
+
+    <div class="phase">
+      <div class="phase-num">Phase<strong>01</strong></div>
+      <div>
+        <h3>Narrative Relaunch (Days 0–30)</h3>
+        <p>Re-anchor Nudge's public positioning around the Fat User thesis and the "protocols compete for users" frame. Deliverables include a new public site, founding-narrative essay distributed through institutional research channels, and a coordinated KOL activation timed to a flagship campaign.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">Phase<strong>02</strong></div>
+      <div>
+        <h3>Anchor Activation (Days 30–60)</h3>
+        <p>Ship the first three flagship campaigns with anchor partners — minimum one major LST, one major L2, one major stablecoin issuer. Each campaign moves a target of at least $10M in measurable TVL and produces a public post-mortem with verifiable efficiency metrics.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">Phase<strong>03</strong></div>
+      <div>
+        <h3>Distribution Expansion (Days 60–90)</h3>
+        <p>Ship the SDK, onboard the first cohort of frontend partners, and launch the first Telegram Mini App. Goal: ten integrated frontends and one hundred thousand Telegram-funnel users active in the campaign marketplace by end of Phase 3.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 21 ====================== -->
+<section id="s21">
+  <div class="wrap">
+    <div class="section-num">Section 21</div>
+    <h2>Ecosystem Expansion Strategy</h2>
+    <p class="lead">
+      Beyond direct partnerships, Nudge expands by becoming infrastructure that other ecosystems depend on. The expansion model is concentric — each ring of integration unlocks the next.
+    </p>
+
+    <h3>The expansion rings</h3>
+    <table>
+      <thead><tr><th>Ring</th><th>Ecosystems</th><th>Strategic Outcome</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. EVM L2s</strong></td><td>Arbitrum, Optimism, Base, Scroll, Linea, zkSync</td><td>Become the inter-L2 capital coordination layer</td></tr>
+        <tr><td><strong>2. Staking / Restaking</strong></td><td>Lido, EtherFi, Renzo, Rocket Pool, EigenLayer, Symbiotic</td><td>Operationalize the LST/LRT competitive marketplace</td></tr>
+        <tr><td><strong>3. Stablecoins</strong></td><td>Circle, Ethena, Frax, MakerDAO, PayPal</td><td>Become the distribution layer for stablecoin issuance</td></tr>
+        <tr><td><strong>4. TON / Telegram</strong></td><td>TON Foundation, Telegram Mini App ecosystem</td><td>Anchor the consumer-crypto distribution surface</td></tr>
+        <tr><td><strong>5. AI / BitTensor</strong></td><td>BitTensor subnets, AI x crypto funds</td><td>Establish the intelligence-layer narrative</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ====================== 22 ====================== -->
+<section id="s22">
+  <div class="wrap">
+    <div class="section-num">Section 22</div>
+    <h2>Operational Structure</h2>
+    <p class="lead">
+      The operating organization is structured around four divisions, each with a clear charter and measurable output. The previous leadership team transitions to advisory and strategic-support roles.
+    </p>
+
+    <h3>The four divisions</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="num">Division 01</div>
+        <h5>Executive &amp; Strategy</h5>
+        <p>Vision, partnerships, fundraising, treasury, and high-level BD. Owns external positioning and capital structure.</p>
+      </div>
+      <div class="card">
+        <div class="num">Division 02</div>
+        <h5>Product &amp; Engineering</h5>
+        <p>Smart contracts, SDK, Mini Apps, AI infrastructure, cross-chain integrations. Owns the production stack.</p>
+      </div>
+      <div class="card">
+        <div class="num">Division 03</div>
+        <h5>Growth &amp; Marketing</h5>
+        <p>Narrative, KOLs, Telegram, IP proliferation, user acquisition, community. Owns the demand surface.</p>
+      </div>
+      <div class="card">
+        <div class="num">Division 04</div>
+        <h5>Ecosystem &amp; BD</h5>
+        <p>Protocol onboarding, DAO relationships, ecosystem partnerships, incentive programs. Owns the supply surface.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 23 ====================== -->
+<section id="s23">
+  <div class="wrap">
+    <div class="section-num">Section 23</div>
+    <h2>Revenue Model</h2>
+    <p class="lead">
+      Nudge generates revenue across multiple non-correlated surfaces. The diversity is intentional — it means the protocol is not dependent on any single take rate and can adjust pricing per surface without disrupting the others.
+    </p>
+
+    <table>
+      <thead><tr><th>Surface</th><th>Mechanism</th><th>Customer</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Campaign Fees</strong></td><td>Take rate on campaign budgets</td><td>Protocols</td></tr>
+        <tr><td><strong>Featured Placement</strong></td><td>Premium positioning in the registry and frontends</td><td>Protocols</td></tr>
+        <tr><td><strong>SDK / Frontend Rev-Share</strong></td><td>Share of campaign volume routed through integrated surfaces</td><td>Frontend partners (reverse: Nudge pays them)</td></tr>
+        <tr><td><strong>Enterprise Incentive Infrastructure</strong></td><td>White-label or dedicated campaign infrastructure</td><td>L2s, foundations, major protocols</td></tr>
+        <tr><td><strong>Liquidity Intelligence APIs</strong></td><td>Subscription access to behavioral and efficiency data</td><td>Funds, analysts, treasuries</td></tr>
+        <tr><td><strong>Mini App / Sticker Monetization</strong></td><td>Drops, workshop mechanics, premium content</td><td>Retail users (Telegram surface)</td></tr>
+        <tr><td><strong>AI Optimization Services</strong></td><td>Campaign pricing and segmentation tooling</td><td>Protocols, ecosystem foundations</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ====================== 24 ====================== -->
+<section id="s24">
+  <div class="wrap">
+    <div class="section-num">Section 24</div>
+    <h2>The Ecosystem Flywheel</h2>
+    <p class="lead">
+      Every component of the Nudge ecosystem feeds every other component. The flywheel is the strategic logic that compounds the moat.
+    </p>
+
+    <div class="diagram">
+      <div class="diagram-title">The Nudge Flywheel</div>
+      <pre style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.7; color: var(--ink); white-space: pre; overflow-x: auto;">
+   ┌─────────────────────┐
+   │  Protocols list     │
+   │  campaigns          │
+   └──────────┬──────────┘
+              │
+              ▼
+   ┌─────────────────────┐
+   │  Users discover &amp;  │
+   │  reallocate         │
+   └──────────┬──────────┘
+              │
+              ▼
+   ┌─────────────────────┐
+   │  Behavioral data    │
+   │  accrues            │
+   └──────────┬──────────┘
+              │
+              ▼
+   ┌─────────────────────┐
+   │  Intelligence layer │
+   │  improves pricing   │
+   └──────────┬──────────┘
+              │
+              ▼
+   ┌─────────────────────┐
+   │  Campaigns become   │
+   │  more efficient     │
+   └──────────┬──────────┘
+              │
+              ▼
+   ┌─────────────────────┐
+   │  More protocols     │
+   │  participate        │
+   └──────────┬──────────┘
+              │
+              └───────► (loops back to top)
+      </pre>
+    </div>
+
+    <p>
+      Each lap around the loop deepens three moats simultaneously: the <strong>data moat</strong> (more reallocations, richer behavioral signal), the <strong>distribution moat</strong> (more frontends, more surface area), and the <strong>network moat</strong> (more protocols, more campaign types, more cross-protocol interoperability). The flywheel is what turns Nudge from a product into infrastructure.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 25 ====================== -->
+<section id="s25">
+  <div class="wrap">
+    <div class="section-num">Section 25</div>
+    <h2>Competitive Advantages</h2>
+    <p class="lead">
+      Nudge's defensibility is structural, not promotional. Six advantages compound on each other.
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="num">01</div>
+        <h5>Neutrality</h5>
+        <p>As infrastructure rather than a competing protocol, Nudge can be used by every counterparty in a competitive surface — Lido and Rocket Pool, Arbitrum and Base — without conflict.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h5>On-Chain Transparency</h5>
+        <p>Every campaign is verifiable. The trust assumption is math, not promises — which is precisely what allows competitive protocols to use the same infrastructure.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h5>Distribution Surface</h5>
+        <p>SDK + frontend registry + Telegram-native surface means Nudge campaigns appear in more places than any competing system.</p>
+      </div>
+      <div class="card">
+        <div class="num">04</div>
+        <h5>Data Moat</h5>
+        <p>The behavioral liquidity dataset compounds with usage. No competitor can bootstrap an equivalent dataset without first matching Nudge's volume.</p>
+      </div>
+      <div class="card">
+        <div class="num">05</div>
+        <h5>AI Layer</h5>
+        <p>BitTensor-aligned intelligence keeps the optimization surface composable and permissionless — preventing any one party from privatizing the data advantage.</p>
+      </div>
+      <div class="card">
+        <div class="num">06</div>
+        <h5>Consumer Surface</h5>
+        <p>Telegram-native Mini Apps and IP proliferation give Nudge a consumer brand presence that no infrastructure protocol currently has.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 26 ====================== -->
+<section id="s26">
+  <div class="wrap">
+    <div class="section-num">Section 26</div>
+    <h2>Success Metrics</h2>
+    <p class="lead">
+      Vanity metrics are explicitly rejected. The success surface is measured against five operator-grade KPIs.
+    </p>
+
+    <table>
+      <thead><tr><th>KPI</th><th>Definition</th><th>12-Month Target</th></tr></thead>
+      <tbody>
+        <tr><td><strong>CAC / TVL Efficiency</strong></td><td>Cost per dollar of retained TVL acquired</td><td>&lt; $0.02</td></tr>
+        <tr><td><strong>Monthly Campaign Volume</strong></td><td>Total $ value moved through Nudge campaigns</td><td>$100M+</td></tr>
+        <tr><td><strong>60-Day Retention</strong></td><td>% of reallocated capital still in place after 60 days</td><td>&gt; 50%</td></tr>
+        <tr><td><strong>Frontend Integrations</strong></td><td>Number of unique surfaces hosting Nudge campaigns</td><td>100+</td></tr>
+        <tr><td><strong>Telegram MAU</strong></td><td>Monthly active users across Mini Apps</td><td>500k+</td></tr>
+        <tr><td><strong>Active Protocols</strong></td><td>Protocols with at least one campaign in the trailing 30 days</td><td>50+</td></tr>
+        <tr><td><strong>Cross-Chain Coverage</strong></td><td>Number of chains supporting native Nudge campaigns</td><td>10+</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ====================== 27 ====================== -->
+<section id="s27">
+  <div class="wrap">
+    <div class="section-num">Section 27</div>
+    <h2>90-Day Roadmap</h2>
+    <p class="lead">
+      The operator round is sequenced as three thirty-day arcs, each with explicit deliverables, narrative milestones, and quantitative checkpoints.
+    </p>
+
+    <div class="phase">
+      <div class="phase-num">Days<strong>0–30</strong></div>
+      <div>
+        <h3>Foundation &amp; Relaunch</h3>
+        <p>Re-anchor public positioning. Ship new external site and founding-narrative essay. Lock anchor partnerships with at least three flagship protocols. Begin SDK hardening. Open the Telegram channel architecture and seed the bot stack.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">Days<strong>30–60</strong></div>
+      <div>
+        <h3>Ecosystem Activation</h3>
+        <p>Launch first flagship campaign with anchor partner. Public efficiency post-mortem. Onboard first cohort of frontend partners. Begin Mini App build for sticker drops and campaign discovery. Open BitTensor integration scoping.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">Days<strong>60–90</strong></div>
+      <div>
+        <h3>Expansion &amp; Distribution</h3>
+        <p>Launch second and third flagship campaigns. Ship public SDK with documentation. Launch first Telegram Mini App and first sticker drop. First behavioral-data analytics product enters private beta. Strategic fundraising round opens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 28 ====================== -->
+<section id="s28">
+  <div class="wrap">
+    <div class="section-num">Section 28</div>
+    <h2>Long-Term Vision</h2>
+    <p class="lead">
+      Five years from now, Nudge is not a destination application. It is ambient infrastructure that lives inside every wallet, dashboard, Mini App, and frontend in crypto.
+    </p>
+    <p>
+      Every dollar of incentive spend across major ecosystems passes through Nudge or an integrated surface. Cost-per-TVL is a benchmarked metric the way TVL itself is today. The behavioral dataset is the largest revealed-preference signal in crypto and feeds an AI optimization layer that has effectively become the pricing engine for the entire incentive economy. Telegram and Mini Apps account for the majority of new consumer-crypto acquisition globally, and Nudge's IP is a recognizable, ambient presence in those conversations.
+    </p>
+    <p>
+      The end-state is simple: the Fat User economy is no longer a thesis. It is the operating norm. And the infrastructure that made it possible is Nudge.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 30 ====================== -->
+<section id="s30">
+  <div class="wrap">
+    <div class="section-num">Section 30 — Fundraising</div>
+    <h2>Fundraising Strategy</h2>
+    <p class="lead">
+      The fundraising objective is not capital. It is ecosystem alignment. Every dollar raised is evaluated against a single test: does this investor make Nudge structurally more inevitable?
+    </p>
+
+    <h3>The fundraising principle</h3>
+    <p>
+      The operator round is sized to the company's strategic surface, not to a balance-sheet target. The structural goal is to assemble a capital stack composed of <strong>ecosystem-aligned strategic investors</strong>, <strong>category-defining infrastructure funds</strong>, and <strong>protocol partners</strong> who become customers and distribution allies in the same transaction. Capital is the side-effect of alignment.
+    </p>
+
+    <h3>Two sequenced phases</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="num">Phase 01</div>
+        <h5>Strategic Alignment Round</h5>
+        <p>Secure anchor commitments from ecosystem funds (Arbitrum, TON, restaking) and protocol partners (Lido, EigenLayer, Ethena). Establishes credibility, distribution, and customer pipeline simultaneously.</p>
+      </div>
+      <div class="card">
+        <div class="num">Phase 02</div>
+        <h5>Infrastructure Expansion Round</h5>
+        <p>Add institutional infrastructure investors (Paradigm, Multicoin, Framework, Dragonfly, Archetype, 1kx, Maven11) and AI-x-crypto specialist funds. Establishes the category narrative at institutional scale.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 31 ====================== -->
+<section id="s31">
+  <div class="wrap">
+    <div class="section-num">Section 31</div>
+    <h2>Investor Positioning</h2>
+    <p class="lead">
+      Nudge is positioned to investors as a category-defining infrastructure layer at the convergence of three of the most important narratives in crypto: DeFi infrastructure, AI-driven market design, and consumer-crypto distribution via Telegram.
+    </p>
+
+    <p>
+      Most crypto investments are bets on either a protocol or an application. Nudge is neither. It is infrastructure that sits between protocols (the demand side) and users (the supply side), with embedded distribution into every major frontend surface in the industry and an intelligence layer that compounds with usage. The investment thesis is not "Nudge wins" — it is <strong>"if the incentive economy gets coordinated, Nudge is the coordination layer."</strong>
+    </p>
+
+    <p>
+      Three structural properties make the investment case distinct: <strong>category creation</strong> (no incumbent owns the incentive coordination layer; the category does not yet exist), <strong>multi-sided defensibility</strong> (data moat, distribution moat, and network moat reinforce each other), and <strong>multiple non-correlated revenue surfaces</strong> (campaign fees, intelligence subscriptions, enterprise infrastructure, consumer monetization) that de-risk the financial model.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 32 ====================== -->
+<section id="s32">
+  <div class="wrap">
+    <div class="section-num">Section 32</div>
+    <h2>Strategic Ecosystem Alignment</h2>
+    <p class="lead">
+      The fundraising stack is engineered, not optimized. Each investor category serves a specific strategic function beyond capital.
+    </p>
+
+    <table>
+      <thead><tr><th>Investor Category</th><th>Function Beyond Capital</th><th>Selection Criterion</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ecosystem Funds</strong></td><td>Distribution into a chain's protocol cohort; signaling within the ecosystem</td><td>Ability to drive top-of-funnel protocol partnerships within their ecosystem</td></tr>
+        <tr><td><strong>Infrastructure Funds</strong></td><td>Institutional credibility; narrative leverage; deep technical diligence</td><td>Reputation for backing category-defining infrastructure</td></tr>
+        <tr><td><strong>Protocol Partners</strong></td><td>Become customers and distribution partners in the same transaction</td><td>Strategic dependency on Nudge's marketplace</td></tr>
+        <tr><td><strong>TON / Telegram Funds</strong></td><td>Native consumer distribution surface; Mini App ecosystem access</td><td>Operating presence inside the TON/Telegram ecosystem</td></tr>
+        <tr><td><strong>AI x Crypto Funds</strong></td><td>BitTensor positioning; intelligence-layer narrative</td><td>Demonstrated thesis at the AI x DeFi intersection</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ====================== 33 ====================== -->
+<section id="s33">
+  <div class="wrap">
+    <div class="section-num">Section 33</div>
+    <h2>Capital Deployment Strategy</h2>
+    <p class="lead">
+      Capital is allocated against measurable expansion vectors, not generic functional buckets. Every dollar raised is matched to a specific KPI it is responsible for moving.
+    </p>
+
+    <table>
+      <thead><tr><th>Allocation</th><th>Use</th><th>KPI It Moves</th></tr></thead>
+      <tbody>
+        <tr><td><strong>~35%</strong></td><td>Engineering — contracts, SDK, Mini Apps, AI infrastructure</td><td>Platform velocity, integration count</td></tr>
+        <tr><td><strong>~25%</strong></td><td>GTM &amp; growth — narrative, KOLs, ecosystem campaigns</td><td>Campaign volume, narrative reach</td></tr>
+        <tr><td><strong>~15%</strong></td><td>Telegram ecosystem — Mini Apps, IP, sticker drops</td><td>Telegram MAU, referral coefficient</td></tr>
+        <tr><td><strong>~10%</strong></td><td>Ecosystem partnerships — co-marketing, grant matching</td><td>Active protocols, anchor integrations</td></tr>
+        <tr><td><strong>~10%</strong></td><td>Liquidity campaigns — seeding flagship programs</td><td>Initial TVL moved, CAC efficiency</td></tr>
+        <tr><td><strong>~5%</strong></td><td>Operations</td><td>Operating runway</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      This allocation model is explicitly biased toward distribution and ecosystem leverage rather than internal engineering scale. The thesis is that the moat is not in lines of code — it is in the network of protocols, ecosystems, and frontends that depend on Nudge.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 34 ====================== -->
+<section id="s34">
+  <div class="wrap">
+    <div class="section-num">Section 34</div>
+    <h2>Fundraising Narrative</h2>
+    <p class="lead">
+      The narrative carried into investor conversations is structured, not improvised. Seven pillars compose the full story.
+    </p>
+
+    <ol style="list-style: none; counter-reset: nlist; max-width: 780px; margin: 24px 0;">
+      <li style="counter-increment: nlist; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 60px 1fr; gap: 16px;">
+        <span class="mono" style="color: var(--muted); font-size: 12px;">P-01</span>
+        <div><strong>Protocols compete for users now.</strong> The power dynamic between protocols and users is inverting. The infrastructure required to operationalize that inversion is Nudge.</div>
+      </li>
+      <li style="counter-increment: nlist; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 60px 1fr; gap: 16px;">
+        <span class="mono" style="color: var(--muted); font-size: 12px;">P-02</span>
+        <div><strong>Liquidity becomes programmable.</strong> Capital movement becomes a priced market signal rather than friction. This is a category-creating shift.</div>
+      </li>
+      <li style="counter-increment: nlist; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 60px 1fr; gap: 16px;">
+        <span class="mono" style="color: var(--muted); font-size: 12px;">P-03</span>
+        <div><strong>Incentives become transparent.</strong> The largest persistent spend category in crypto becomes legible for the first time.</div>
+      </li>
+      <li style="counter-increment: nlist; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 60px 1fr; gap: 16px;">
+        <span class="mono" style="color: var(--muted); font-size: 12px;">P-04</span>
+        <div><strong>Users capture the value.</strong> The Fat User thesis is the structural endpoint of decentralized systems with correctly aligned incentives.</div>
+      </li>
+      <li style="counter-increment: nlist; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 60px 1fr; gap: 16px;">
+        <span class="mono" style="color: var(--muted); font-size: 12px;">P-05</span>
+        <div><strong>Distribution becomes social.</strong> Telegram and Mini Apps are the largest unaddressed consumer crypto surface; Nudge is native to it.</div>
+      </li>
+      <li style="counter-increment: nlist; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 60px 1fr; gap: 16px;">
+        <span class="mono" style="color: var(--muted); font-size: 12px;">P-06</span>
+        <div><strong>AI optimizes liquidity markets.</strong> The behavioral dataset Nudge generates is the most valuable revealed-preference signal in crypto.</div>
+      </li>
+      <li style="counter-increment: nlist; padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 60px 1fr; gap: 16px; border-bottom: 1px solid var(--line);">
+        <span class="mono" style="color: var(--muted); font-size: 12px;">P-07</span>
+        <div><strong>Three narratives converge.</strong> DeFi infrastructure, AI x crypto, and consumer crypto are all currently top-priority allocation themes for institutional crypto capital. Nudge is one of very few assets that legitimately sits at the intersection of all three.</div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ====================== 35 ====================== -->
+<section id="s35">
+  <div class="wrap">
+    <div class="section-num">Section 35</div>
+    <h2>Market Size &amp; Opportunity</h2>
+    <p class="lead">
+      The addressable surface is sized across three converging vectors, each independently large enough to anchor an institutional thesis.
+    </p>
+
+    <div class="grid-3">
+      <div class="stat">
+        <div class="big">$10B+</div>
+        <div class="label">Estimated annual crypto spend on liquidity mining, incentive programs, and ecosystem grants — the core TAM</div>
+      </div>
+      <div class="stat">
+        <div class="big">$200B+</div>
+        <div class="label">Active TVL across LST, LRT, stablecoin, and lending verticals — the reallocation surface Nudge prices</div>
+      </div>
+      <div class="stat">
+        <div class="big">900M</div>
+        <div class="label">Telegram users — the largest unaddressed consumer distribution surface in crypto</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 32px;">
+      The take rate on the incentive economy alone supports a multi-hundred-million-dollar revenue surface at modest market share. Add intelligence-layer subscriptions, enterprise infrastructure, and consumer monetization through Telegram, and the company-scale opportunity comfortably supports an infrastructure-tier valuation trajectory.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 36 ====================== -->
+<section id="s36">
+  <div class="wrap">
+    <div class="section-num">Section 36</div>
+    <h2>Long-Term Value Accrual</h2>
+    <p class="lead">
+      Long-term value accrues across nine non-correlated surfaces. The diversity is the defensibility.
+    </p>
+
+    <div class="grid-3">
+      <div class="card"><div class="num">01</div><h5>Campaign Fees</h5><p>Take rate on every campaign hosted through the marketplace.</p></div>
+      <div class="card"><div class="num">02</div><h5>Distribution Fees</h5><p>Revenue share on campaign volume routed through integrated frontends.</p></div>
+      <div class="card"><div class="num">03</div><h5>Featured Placement</h5><p>Premium positioning revenue inside the registry.</p></div>
+      <div class="card"><div class="num">04</div><h5>Enterprise Infrastructure</h5><p>White-label and dedicated campaign infrastructure for major ecosystems.</p></div>
+      <div class="card"><div class="num">05</div><h5>Intelligence APIs</h5><p>Subscription access to behavioral-liquidity data and analytics.</p></div>
+      <div class="card"><div class="num">06</div><h5>AI Optimization</h5><p>Pricing, segmentation, and routing services sold as a service layer.</p></div>
+      <div class="card"><div class="num">07</div><h5>Telegram Monetization</h5><p>Mini App drops, workshop mechanics, premium tiers.</p></div>
+      <div class="card"><div class="num">08</div><h5>Incentive Routing</h5><p>Marginal fees on cross-protocol incentive flows.</p></div>
+      <div class="card"><div class="num">09</div><h5>SDK Infrastructure</h5><p>Enterprise SDK licensing and dedicated integration support.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 37 ====================== -->
+<section id="s37">
+  <div class="wrap">
+    <div class="section-num">Section 37</div>
+    <h2>Why Investors Should Care</h2>
+    <p class="lead">
+      Three structural arguments compose the institutional case. Each is sufficient on its own; together they compound.
+    </p>
+
+    <h3>Argument 01 — Massive market, dedicated infrastructure missing</h3>
+    <p>
+      The incentive economy is one of the largest persistent budget lines in crypto. Despite this, it has no dedicated infrastructure. Every category of comparable scale — trading, lending, settlement, custody — has built infrastructure that captured the category. Incentives have not. Nudge is the first credible attempt at building it.
+    </p>
+
+    <h3>Argument 02 — Infrastructure layer with compounding moats</h3>
+    <p>
+      Nudge sits between protocols, users, capital, incentives, and distribution. Each side reinforces the others: more protocols attract more users, which deepens the behavioral dataset, which improves the optimization layer, which improves campaign efficiency, which attracts more protocols. The flywheel produces three distinct moats — data, distribution, network — that compound simultaneously.
+    </p>
+
+    <h3>Argument 03 — Convergence of three top-of-thesis narratives</h3>
+    <p>
+      Nudge legitimately occupies the intersection of <strong>DeFi infrastructure</strong>, <strong>AI x crypto</strong>, and <strong>consumer crypto</strong>. These are three of the most active capital allocation themes in the institutional crypto market. Very few assets credibly sit in more than one. Nudge sits in all three by construction, not by narrative engineering.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 38 ====================== -->
+<section id="s38">
+  <div class="wrap">
+    <div class="section-num">Section 38</div>
+    <h2>Strategic Investor Targets</h2>
+    <p class="lead">
+      The investor target list is sequenced by strategic function, not by check size.
+    </p>
+
+    <h3>Tier 1 — Ecosystem funds</h3>
+    <p>
+      Arbitrum Foundation / ecosystem fund, Optimism / Retro Funding, Base ecosystem fund, TON Foundation, EigenLayer ecosystem fund, restaking-aligned ecosystem capital. Selection criterion: ability to drive direct protocol partnerships and unlock anchor campaigns within their ecosystem.
+    </p>
+
+    <h3>Tier 2 — Infrastructure funds</h3>
+    <p>
+      Paradigm, Multicoin, Framework, Dragonfly, Archetype, 1kx, Maven11, Robot Ventures. Selection criterion: institutional credibility, deep technical diligence, history of backing category-defining infrastructure.
+    </p>
+
+    <h3>Tier 3 — Strategic protocol partners</h3>
+    <p>
+      Lido, EtherFi, Renzo, Pendle, Ethena, Circle, Frax, Morpho, Aave, EigenLayer. Selection criterion: strategic dependency on the marketplace as a customer and distribution surface. These participants become aligned principals, not neutral observers.
+    </p>
+
+    <h3>Tier 4 — TON / Telegram ecosystem</h3>
+    <p>
+      TON-native funds, Telegram Mini App ecosystem investors, consumer-crypto specialist capital. Selection criterion: operating presence inside the Telegram ecosystem and ability to accelerate Mini App distribution.
+    </p>
+
+    <h3>Tier 5 — AI x crypto specialists</h3>
+    <p>
+      Funds with demonstrated thesis at the AI x DeFi intersection, BitTensor subnet investors, AI-aligned infrastructure capital. Selection criterion: ability to anchor the intelligence-layer narrative at institutional scale.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 39 ====================== -->
+<section id="s39">
+  <div class="wrap">
+    <div class="section-num">Section 39</div>
+    <h2>Ecosystem Funding Strategy</h2>
+    <p class="lead">
+      Beyond direct investment, Nudge is positioned to draw capital from ecosystem funding programs that exist precisely to fund infrastructure of this category.
+    </p>
+
+    <table>
+      <thead><tr><th>Program Type</th><th>Source</th><th>Function</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ecosystem Grants</strong></td><td>L2 foundations (Arbitrum, Optimism, Base) and chain ecosystems</td><td>Fund integration work that directly serves the granting ecosystem</td></tr>
+        <tr><td><strong>Restaking Ecosystem Funds</strong></td><td>EigenLayer, Symbiotic, restaking-aligned capital</td><td>Fund the LRT marketplace surface</td></tr>
+        <tr><td><strong>TON Foundation Programs</strong></td><td>TON ecosystem grants, Telegram Mini App accelerators</td><td>Fund consumer-side surface development</td></tr>
+        <tr><td><strong>Stablecoin Distribution</strong></td><td>Circle, Ethena, Frax distribution budgets</td><td>Co-fund stablecoin reallocation campaigns</td></tr>
+        <tr><td><strong>AI x Crypto Grants</strong></td><td>BitTensor subnet ecosystem, AI x crypto research funds</td><td>Fund the intelligence-layer build-out</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      The strategic point is that ecosystem capital is non-dilutive, mission-aligned, and signals credibility into the partner ecosystem in the same motion as funding the work. It is a parallel and complementary channel to the strategic round.
+    </p>
+  </div>
+</section>
+
+<!-- ====================== 40 ====================== -->
+<section id="s40">
+  <div class="wrap">
+    <div class="section-num">Section 40</div>
+    <h2>AI + DeFi + Social Finance Investment Thesis</h2>
+    <p class="lead">
+      The final and most distinctive component of the institutional case is the convergence thesis. Three independently large narratives intersect at Nudge by structural design, not by retrofitted positioning.
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="num">Pillar 01</div>
+        <h5>DeFi Infrastructure</h5>
+        <p>Nudge is the missing incentive coordination layer for the on-chain economy. Sits in the same architectural tier as DEXs, lending markets, and settlement infrastructure — adjacent, complementary, not competitive.</p>
+      </div>
+      <div class="card">
+        <div class="num">Pillar 02</div>
+        <h5>AI x Crypto</h5>
+        <p>The behavioral liquidity dataset is one of the highest-value revealed-preference signals in crypto. BitTensor-aligned subnets operationalize it into an AI optimization layer that compounds with marketplace usage.</p>
+      </div>
+      <div class="card">
+        <div class="num">Pillar 03</div>
+        <h5>Consumer / Social Finance</h5>
+        <p>Telegram-native Mini Apps, IP proliferation, and sticker-economy mechanics give Nudge a consumer surface that no comparable infrastructure protocol currently has. Distribution becomes the moat.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>The convergence is the thesis.</h3>
+      <p>
+        Each pillar on its own supports an institutional investment case. Together, they compose a category-defining infrastructure thesis at the intersection of the three largest capital allocation themes in crypto today. Nudge is one of very few assets that occupies all three by structural design, not by narrative engineering.
+      </p>
+      <p>
+        The opportunity is to back the protocol that sits at the convergence point — and to be aligned with it as it becomes the operating system for the Fat User economy.
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <strong>Nudge — Strategic Masterplan v1.0</strong><br />
+        The Incentive Coordination Layer for Crypto
+      </div>
+      <div style="text-align:right;">
+        Confidential / Operator Round / 2026<br />
+        Protocols compete for users now.
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
